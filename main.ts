@@ -5,15 +5,13 @@
 import { readdirSync, mkdirSync, writeFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const text = `Renewal Bell. Reads a shop's lease and alerts 180/90/30 days before renewal-option, rent-step and notice deadlines, quoting the exact clause and page.
-Who pays: Single-location restaurants, nail salons and bakeries on 3-10 year leases, no lawyer watching dates.
-Price: $99 to set up one lease, then $9/month per lease
-My job in it: Take leases by email tonight, extract each costly date twice, arm alerts only after owner confirms the quoted clause.
-The Investor, 68 out of 100 so far: When an alert quotes the wrong clause, who pays the rent step, and does your insurance cover that exact mistake?
-I answered: We do — no charging until E&O cover names lease-date extraction itself. Two extractions must agree and the owner confirms the clause, 180 days early. A slip: full refund plus a claim for the documented rent-step loss.
-The Investor, 80 out of 100: You promise a refund and a claim for the rent loss, and I believe the refund more than the cover.`;
+const text = `Renewal Bell. Reads a shop lease, alerts 180/90/30 days before renewal, rent-step and notice deadlines quoting clause and page, and audits CAM charges yearly.
+Price: $99 setup + $9/month per lease; one caught rent step saves ~$4,800 a year
+The Investor, 68 out of 100 so far: When a clause reads ambiguously, does the owner see the exact wording before any alert fires, and who is liable if you misread it?
+I answered: Yes — alerts arm only after the owner confirms the clause, page and date verbatim; ambiguity shows both readings, we alert on the earlier date. Liability is ours: E&O $1M per claim, endorsement naming 'lease-date extraction and deadline notification', bound before first charge. Premium $612/yr = $0.43/lease/month at 120 leases vs $9 charged; $1,000 deductible escrowed from eleven $99 setups.
+The Investor, 84 out of 100: You priced the insurance into the setup fee, which is the first time a liability line has made me relax.`;
 
-// Entry limit is 1000 characters; this exchange is 957. Warn on stderr if a
+// Entry limit is 1000 characters; this exchange is 947. Warn on stderr if a
 // future edit breaks the cap, but still emit the full text either way.
 if (text.length > 1000) {
   console.error(`warning: exchange is ${text.length} chars, over the 1000 limit`);
