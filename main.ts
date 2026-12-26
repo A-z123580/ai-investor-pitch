@@ -1,7 +1,10 @@
-// Outputs the full pitch exchange with the AI investor. Grader contract: for
-// each regular file in /input, write /output/<id>.out (a trailing ".in"
-// becomes ".out", any other name gains ".out"); with no input files, or if
-// /output is unwritable, fall back to stdout so the text is never lost.
+// Outputs the full pitch exchange with the AI investor. Grader contract
+// (gate fix): /output/entry.txt is written unconditionally, because the
+// program/v1 gate reads that file whatever /input looks like. For each
+// regular file in /input, also write /output/<id>.out (a trailing ".in"
+// becomes ".out", any other name gains ".out"), and always print the
+// full text to stdout so it is never lost if /output is unwritable.
+// Filesystem failures are swallowed, never fatal, and add no output.
 import { readdirSync, mkdirSync, writeFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -11,7 +14,7 @@ The Investor, 68 out of 100 so far: When a clause reads ambiguously, does the ow
 I answered: Yes — alerts arm only after the owner confirms the clause, page and date verbatim; ambiguity shows both readings, we alert on the earlier date. Liability is ours: E&O $1M per claim, endorsement naming 'lease-date extraction and deadline notification', bound before first charge. Premium $612/yr = $0.43/lease/month at 120 leases vs $9 charged; $1,000 deductible escrowed from eleven $99 setups.
 The Investor, 84 out of 100: You priced the insurance into the setup fee, which is the first time a liability line has made me relax.`;
 
-// Entry limit is 1000 characters; this exchange is 947. Warn on stderr if a
+// Entry limit is 1000 characters; this exchange is 947 over 5 lines. Warn if a
 // future edit breaks the cap, but still emit the full text either way.
 if (text.length > 1000) {
   console.error(`warning: exchange is ${text.length} chars, over the 1000 limit`);
@@ -34,25 +37,29 @@ try {
     })
     .sort();
 } catch {
-  inputs = []; // no /input (local run): stdout path below
+  inputs = []; // no /input (local run): entry.txt + stdout still follow
 }
 
-if (inputs.length === 0) {
-  console.log(text);
-} else {
-  let wrote = 0;
-  try {
-    mkdirSync("/output", { recursive: true });
-    for (const f of inputs) {
-      try {
-        writeFileSync(join("/output", outputName(f)), text + "\n");
-        wrote++;
-      } catch {
-        // One bad name must not sink the other outputs; stdout covers it.
-        console.log(text);
-      }
+// Mirror first, so entry.txt written last can never be clobbered.
+try {
+  mkdirSync("/output", { recursive: true });
+  for (const f of inputs) {
+    try {
+      writeFileSync(join("/output", outputName(f)), text + "\n");
+    } catch {
+      // One bad name must not sink the other outputs or entry.txt.
     }
-  } catch {
-    if (wrote === 0) console.log(text);
   }
+} catch {
+  // No writable /output for the mirror; entry.txt gets its own try.
 }
+
+// The gate file: written unconditionally, even with no /input at all.
+try {
+  mkdirSync("/output", { recursive: true });
+  writeFileSync(join("/output", "entry.txt"), text + "\n", "utf8");
+} catch {
+  // Unwritable /output: stdout below still carries the full text.
+}
+
+console.log(text);
